@@ -106,6 +106,7 @@ def to_gumroad(api, cfg, listing, jpeg, item, persist, publish):
     api.attach(product, url, name, listing["description"] + " Digital download (JPG). "
                "Artwork created with AI tools.", listing["tags"])
     mark(item, "gumroad", "draft", persist)
+    api.images(product, jpeg)  # gagal = tetap draft, tidak terbit tanpa gambar
     if publish:
         mark(item, "gumroad", "publishing", persist)
         api.enable(product)
