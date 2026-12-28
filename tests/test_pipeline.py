@@ -1,7 +1,8 @@
 import io, json, random, tempfile, unittest
+from unittest import mock
 from pathlib import Path
 from PIL import Image
-from app import art, checks, main
+from app import art, checks, gumroad, main
 
 # Nilai uji dikunci agar perubahan config.json Anda tidak menggagalkan tes.
 CFG = {**json.loads(Path("config.json").read_text()),
@@ -43,6 +44,7 @@ class FakeGumroad:
         if self.fail: raise RuntimeError("presign gagal")
         return "https://example/file.zip"
     def attach(self, *_): pass
+    def images(self, *_): pass
     def enable(self, pid): self.enabled.append(pid)
 
 
@@ -91,6 +93,23 @@ class Tests(unittest.TestCase):
         big = art.upscale(img, min_pixels=4_200_000)
         self.assertGreaterEqual(big.width * big.height, 4_200_000)
         self.assertAlmostEqual(big.height / big.width, 2, places=2)
+
+    def test_gambar_gumroad_terkirim(self):
+        calls = []
+        class Balasan:
+            ok, headers = True, {"content-type": "application/json"}
+            def __init__(self, body): self.body = body
+            def json(self): return self.body
+            def raise_for_status(self): pass
+        def request(method, url, **kw):
+            calls.append(url.split("/v2")[1])
+            return Balasan({"success": True, "signed_blob_id": "s",
+                            "direct_upload": {"url": "https://s3", "headers": {}}})
+        with mock.patch.object(gumroad.requests, "request", request), \
+             mock.patch.object(gumroad.requests, "put", lambda *a, **k: Balasan({})):
+            gumroad.Gumroad("x").images("p1", noise())
+        self.assertEqual(calls, ["/direct_uploads", "/products/p1/covers",
+                                 "/direct_uploads", "/products/p1/thumbnail"])
 
     def test_satu_platform_gagal(self):
         self.extra = {"gumroad": ("gumroad", FakeGumroad(fail=True), None)}
