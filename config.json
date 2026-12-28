@@ -1,0 +1,42 @@
+{
+  "blueprint_id": 0,
+  "print_provider_id": 0,
+  "variant_ids": [],
+  "price_cents": 499,
+  "min_markup": 1.4,
+  "max_per_day": 1,
+  "attempts_per_topic": 2,
+  "min_quality": 8,
+  "blocklist": [
+    "disney",
+    "marvel",
+    "pokemon",
+    "nintendo",
+    "star wars",
+    "harry potter",
+    "nike",
+    "adidas",
+    "apple",
+    "coca-cola",
+    "taylor swift",
+    "hello kitty",
+    "sanrio",
+    "naruto",
+    "ghibli",
+    "fifa",
+    "nba",
+    "official",
+    "licensed"
+  ],
+  "auto_targets": [
+    "gumroad",
+    "printify"
+  ],
+  "manual_exports": [
+    "adobe_stock",
+    "redbubble",
+    "teepublic"
+  ],
+  "gumroad_price_cents": 300,
+  "candidates": 3
+}

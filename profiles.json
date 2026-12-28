@@ -1,0 +1,42 @@
+{
+  "gumroad": {
+    "size": [
+      1088,
+      1920
+    ],
+    "cutout": false,
+    "style": "vertical phone wallpaper: layered depth, one focal point in the lower two thirds, calm open sky above, soft gouache painting with paper grain, warm cohesive palette, gentle golden light"
+  },
+  "printify": {
+    "size": [
+      1536,
+      1536
+    ],
+    "cutout": true,
+    "style": "premium die-cut sticker: one large centered character or object, expressive and charming, thick dark outline, crisp cel shading, 4-5 vivid harmonious colors, pure white background with wide margin, no shadow on background"
+  },
+  "adobe_stock": {
+    "size": [
+      1920,
+      1280
+    ],
+    "cutout": false,
+    "style": "editorial business illustration: clear visual metaphor, modern flat design with subtle grain and depth, limited brand-neutral palette, generous empty copy space on one side, soft colored background"
+  },
+  "redbubble": {
+    "size": [
+      1536,
+      1536
+    ],
+    "cutout": true,
+    "style": "cottagecore sticker: one cute subject framed by a few leaves or flowers, fine clean line art, muted sage, rust and cream colors, soft shading, pure white background with wide margin"
+  },
+  "teepublic": {
+    "size": [
+      1536,
+      1536
+    ],
+    "cutout": true,
+    "style": "retro 1970s t-shirt graphic: circular sunset badge composition, bold simplified shapes, 4-color palette of mustard, rust, teal and dark brown, screen-print texture, pure white background with wide margin"
+  }
+}
