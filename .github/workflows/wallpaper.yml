@@ -1,7 +1,7 @@
 name: Buat wallpaper
 on:
   schedule:
-    - cron: '0 0 * * *'  # 08.00 WITA setiap hari
+     - cron: '30 0 * * 1'  # Senin 08.30 WITA
   workflow_dispatch:
     inputs:
       mode:
