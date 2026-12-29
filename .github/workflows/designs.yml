@@ -1,0 +1,55 @@
+name: Buat desain
+on:
+  schedule:
+    - cron: '30 0 * * 2'  # Selasa 08.30 WITA
+  workflow_dispatch:
+    inputs:
+      jenis:
+        type: choice
+        options: [semua, stiker, poster, kaos, pola]
+        default: semua
+      mode:
+        type: choice
+        options: [dry-run, draft, publish]
+        default: draft
+concurrency:
+  group: publish
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python -m app.designs
+        env:
+          JENIS: ${{ inputs.jenis || 'semua' }}
+          MODE: ${{ inputs.mode || 'draft' }}
+          GUMROAD_TOKEN: ${{ secrets.GUMROAD_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: desain, path: output/designs/, if-no-files-found: ignore}
+      - name: Simpan status dan sampul
+        if: ${{ always() && inputs.mode != 'dry-run' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in data/designs.json gambar; do if [ -e "$f" ]; then git add "$f"; fi; done
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: status desain"
+            git pull --rebase
+            git push
+          fi
+          echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Pasang sampul
+        if: ${{ always() && inputs.mode != 'dry-run' && !github.event.repository.private }}
+        run: python -m app.designs pasang
+        env:
+          GUMROAD_TOKEN: ${{ secrets.GUMROAD_TOKEN }}
