@@ -1,19 +1,35 @@
-"""Pasang sampul dan thumbnail ke draft buatan more.py lewat URL publik."""
+"""Pasang sampul dan thumbnail ke draft buatan more.py, budget.py, dan extra.py lewat URL publik."""
 import os, sys
 from pathlib import Path
+from PIL import Image
+from .budget import TITLE as BUDGET_TITLE, build as budget_pages
+from .extra import planner as planner_pages
 from .gumroad import Gumroad, compose
 from .more import PDFS, pattern
 
 PACK_TITLE = "6 Seamless Geometric Patterns (JPG, 2400px)"
+PLANNER_TITLE = "Planner Usaha Kecil - Printable A4 (Bahasa Indonesia)"
+# Paket dari folder: sampul hanya dibuat jika folder di repo ada isinya.
+FOLDER_PACKS = {"10 Kids Coloring Pages - Printable A4 PDF": ("paket-mewarnai", "mewarnai"),
+                "10 Aesthetic Phone Wallpapers": ("paket-wallpaper", "wallpapers")}
 SIZES = {"sampul": (1280, 720), "thumbnail": (600, 600)}
 FOLDER = Path("gambar")
-KEYS = {**{title: key for key, (_, title, _) in PDFS.items()}, PACK_TITLE: "pattern-pack"}
+KEYS = {**{title: key for key, (_, title, _) in PDFS.items()}, PACK_TITLE: "pattern-pack",
+        BUDGET_TITLE: "budget-planner",
+        PLANNER_TITLE: "planner-usaha",
+        **{title: key for title, (key, _) in FOLDER_PACKS.items()}}
 
 
 def buat():
     FOLDER.mkdir(exist_ok=True)
     arts = {title: make()[0] for make, title, _ in PDFS.values()}
     arts[PACK_TITLE] = pattern("arches", 0)
+    arts[BUDGET_TITLE] = budget_pages()[0]
+    arts[PLANNER_TITLE] = planner_pages()[0]
+    for title, (_, source) in FOLDER_PACKS.items():
+        files = sorted(f for f in Path(source).glob("*") if f.suffix.lower() in (".jpg", ".jpeg", ".png"))
+        if files:
+            arts[title] = Image.open(files[0])
     for title, art in arts.items():
         for kind, size in SIZES.items():
             (FOLDER / f"{KEYS[title]}-{kind}.jpg").write_bytes(compose(art.convert("RGB"), title, size))
@@ -36,6 +52,9 @@ def pasang():
     for p in semua_produk(api):
         key = KEYS.get(p["name"])
         if not key:
+            continue
+        if not (FOLDER / f"{key}-sampul.jpg").exists():
+            print(f"[lewati] {key}: gambar sumber tidak ada, pasang manual")
             continue
         found += 1
         for kind, endpoint, filled in (("sampul", "covers", p.get("covers")),
