@@ -9,7 +9,7 @@ def batch(cfg, ai, clients, platforms, jumlah, mode, data="data", out="output"):
     failures = 0
     for name in platforms:
         used = sum(m.succeeded(i, today) for i in m.load(f"{data}/state_{name}.json", {"items": []})["items"])
-        one = {**cfg, "max_per_day": used + jumlah, "candidates": 2,
+        one = {**cfg, "max_per_day": used + jumlah, "candidates": 1,
                "auto_targets": [name] if name == "gumroad" else [],
                "manual_exports": [name] if name != "gumroad" else []}
         failures += m.run_all(one, ai, clients, mode, data, out)
