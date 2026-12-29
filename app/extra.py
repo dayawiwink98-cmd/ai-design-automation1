@@ -1,4 +1,4 @@
-"""Planner usaha (Indonesia), halaman mewarnai, dan paket wallpaper/mewarnai."""
+"""Planner usaha (Indonesia/English), halaman mewarnai, dan paket wallpaper/mewarnai."""
 import io, os, random, sys, zipfile
 from pathlib import Path
 from PIL import Image
@@ -13,18 +13,22 @@ SUBJEK = ["a smiling cat in a garden", "a little boat on calm water", "a friendl
           "a butterfly on flowers", "a rabbit reading a book", "a train passing hills", "an owl on a branch",
           "a whale under the clouds", "a puppy with a ball"]
 
+DEBT = [("Nama / Name", 360), ("Tgl / Date", 180), ("Jumlah / Amt", 200), ("Tempo / Due", 200), ("Lunas/Paid", 120)]
+
 
 def planner():
     hasil = []
     for judul, kepala, baris in [
-        ("Catatan Penjualan", [("Tanggal", 150), ("Barang", 450), ("Jml", 100), ("Harga", 180), ("Total", 180)], 27),
-        ("Stok Barang", [("Barang", 460), ("Masuk", 150), ("Keluar", 150), ("Sisa", 150), ("Ket.", 150)], 27),
-        ("Utang (kita berutang)", [("Nama", 360), ("Tanggal", 180), ("Jumlah", 200), ("Jatuh tempo", 200), ("Lunas", 120)], 27),
-        ("Piutang (pelanggan berutang)", [("Nama", 360), ("Tanggal", 180), ("Jumlah", 200), ("Jatuh tempo", 200), ("Lunas", 120)], 27),
+        ("Penjualan / Sales", [("Tgl / Date", 150), ("Barang / Item", 450), ("Qty", 100),
+                               ("Harga / Price", 180), ("Total", 180)], 27),
+        ("Stok Barang / Stock", [("Barang / Item", 460), ("Masuk / In", 150), ("Keluar / Out", 150),
+                                 ("Sisa / Left", 150), ("Ket. / Note", 150)], 27),
+        ("Utang / Payables", DEBT, 27),
+        ("Piutang / Receivables", DEBT, 27),
     ]:
-        img, d = page(judul)  # baris "Month / Year" bawaan ditimpa versi Indonesia
-        d.rectangle([80, 165, 700, 210], fill="white")
-        d.text((90, 170), "Bulan / Tahun: ______________", fill=(31, 61, 56), font_size=26)
+        img, d = page(judul)  # baris "Month / Year" bawaan ditimpa versi dua bahasa
+        d.rectangle([80, 165, 900, 210], fill="white")
+        d.text((90, 170), "Bulan / Month: ______________", fill=(31, 61, 56), font_size=26)
         table(d, 230, "", kepala, baris)
         hasil.append(img)
     return hasil
@@ -67,7 +71,8 @@ def run(aksi, mode, api, ai=None, state_path="data/extra.json", out="output"):
         return mewarnai(ai, out)
     if aksi == "planner":
         judul, nama, data = ("Planner Usaha Kecil - Printable A4 (Bahasa Indonesia)", "planner-usaha.pdf", pdf(planner()))
-        desc = "Catatan penjualan, stok, utang, dan piutang. PDF 4 halaman."
+        desc = ("Catatan penjualan, stok, utang, dan piutang. PDF 4 halaman, dua bahasa. "
+                "Sales, stock, payables and receivables log. 4-page bilingual PDF (Indonesian and English).")
     elif aksi == "paket-mewarnai":
         judul, nama, data = ("10 Kids Coloring Pages - Printable A4 PDF", "coloring-pages.pdf",
                              pdf([halaman_a4(p) for p in gambar("mewarnai")]))
