@@ -1,7 +1,7 @@
 name: Buat dan terbitkan
 on:
   schedule:
-    - cron: "17 1 * * *"   # 09.17 WITA
+    - cron: "17 1,5,10 * * *"   # 09.17, 13.17, 18.17 WITA
   workflow_dispatch:
     inputs:
       mode:
