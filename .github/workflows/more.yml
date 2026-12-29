@@ -1,0 +1,54 @@
+name: Produk tambahan
+on:
+  workflow_dispatch:
+    inputs:
+      paket:
+        type: choice
+        options: [semua, gumroad, adobe]
+        default: semua
+      mode:
+        type: choice
+        options: [dry-run, draft, publish]
+        default: dry-run
+concurrency:
+  group: publish
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python -m app.more
+        env:
+          PAKET: ${{ inputs.paket }}
+          MODE: ${{ inputs.mode }}
+          GUMROAD_TOKEN: ${{ secrets.GUMROAD_TOKEN }}
+      - name: Kirim pola ke Adobe Stock
+        if: ${{ inputs.paket != 'gumroad' && inputs.mode != 'dry-run' }}
+        env:
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.ADOBE_SFTP_PASS }}
+        run: |
+          if [ -z "$ADOBE_SFTP_USER" ]; then echo "Secret Adobe kosong: unggah manual dari artifact"; exit 0; fi
+          command -v lftp >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq lftp; }
+          lftp --env-password -u "$ADOBE_SFTP_USER" sftp://sftp.contributor.adobestock.com \
+            -e "set cmd:fail-exit yes; set sftp:auto-confirm yes; set net:max-retries 2; set net:timeout 30; mput output/upload_manual/adobe_stock/*.jpg; bye"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: produk-tambahan, path: output/, if-no-files-found: ignore}
+      - name: Simpan status
+        if: always()
+        run: |
+          [ -f data/more.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/more.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: status produk tambahan"
+          git pull --rebase
+          git push
