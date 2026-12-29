@@ -106,7 +106,6 @@ def to_gumroad(api, cfg, listing, jpeg, item, persist, publish):
     api.attach(product, url, name, listing["description"] + " Digital download (JPG). "
                "Artwork created with AI tools.", listing["tags"])
     mark(item, "gumroad", "draft", persist)
-    api.images(product, jpeg)  # gagal = tetap draft, tidak terbit tanpa gambar
     if publish:
         mark(item, "gumroad", "publishing", persist)
         api.enable(product)
@@ -121,12 +120,20 @@ def mark(item, key, status, persist, product_id=None):
     persist()
 
 
+def succeeded(item, today):
+    """Hanya hasil yang benar-benar jadi yang memakai jatah harian."""
+    if item["date"] != today or item.get("status") == "rejected":
+        return False
+    targets = item.get("targets", {}).values()
+    return not targets or any(t["status"] != "created" for t in targets)
+
+
 def run(cfg, ai, clients, topics, state_path="data/state.json", publish=False, out="output", record=False):
     """clients kosong = dry run. Kembalikan jumlah target yang gagal."""
     state = load(state_path, {"items": []})
     persist = lambda: save(state_path, state)
     today = datetime.now(timezone.utc).date().isoformat()
-    left = cfg["max_per_day"] - sum(i["date"] == today for i in state["items"])
+    left = cfg["max_per_day"] - sum(succeeded(i, today) for i in state["items"])
     done = {i["topic"] for i in state["items"]}
     failures = 0
     for topic in [t for t in topics if t not in done][:max(left, 0)]:
@@ -156,6 +163,11 @@ def run(cfg, ai, clients, topics, state_path="data/state.json", publish=False, o
             except Exception as e:  # satu platform gagal tidak menghentikan yang lain
                 failures += 1
                 print(f"[gagal] {key}: {e}")
+        if clients and not item.get("targets"):
+            # Tidak ada produk terbentuk di toko: topik boleh dicoba lagi nanti.
+            state["items"].remove(item)
+            persist()
+            continue
         print(f"[ok] {topic}: {item.get('targets', 'hanya berkas')}")
     return failures
 
