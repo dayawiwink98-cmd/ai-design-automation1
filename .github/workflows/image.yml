@@ -2,7 +2,7 @@ name: Pasang gambar
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["Produk tambahan"]
+    workflows: ["Produk tambahan", "Budget Planner", "Produk ekstra"]
     types: [completed]
 concurrency:
   group: publish
