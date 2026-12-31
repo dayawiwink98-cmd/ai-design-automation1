@@ -30,6 +30,19 @@
       "topic": "quiet reading nook by a rainy window",
       "date": "2026-12-31",
       "status": "rejected"
+    },
+    {
+      "topic": "terracotta arches and olive tree",
+      "date": "2026-12-31",
+      "hash": "c080a879e933332b",
+      "title": "Mediterranean Noon Terracotta Arches and Olive Grove",
+      "status": "approved",
+      "targets": {
+        "gumroad": {
+          "status": "draft",
+          "id": "DeRMxYG35qeMNJ9UC5JqpA=="
+        }
+      }
     }
   ]
 }
