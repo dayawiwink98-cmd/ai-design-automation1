@@ -9,7 +9,7 @@
   "min_quality": 8,
   "blocklist": ["disney", "marvel", "pokemon", "nintendo", "star wars", "harry potter", "nike", "adidas", "apple", "coca-cola", "taylor swift", "hello kitty", "sanrio", "naruto", "ghibli", "fifa", "nba", "official", "licensed"],
   "auto_targets": ["gumroad"],
-  "manual_exports": ["adobe_stock"],
+  "manual_exports": [],
   "gumroad_price_cents": 300,
   "candidates": 1
 }
