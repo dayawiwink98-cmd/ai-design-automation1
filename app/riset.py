@@ -21,6 +21,7 @@ Create 3 clearly DIFFERENT image concepts. They must differ in subject, action, 
 AND camera angle (one top-down, one eye-level close-up, one wide shot). Changing only
 color or crop is forbidden. Each leaves large clean empty space for text, on a different
 side. No text, logos, brands, real people, artist names or characters.
+Do not include tools, scissors, pliers, machines or hands.
 Reply with JSON only: {{"concepts": [{{"prompt": "60-90 words, English", "title": "clear
 literal English title, max 100 chars", "keywords": ["25-40 English keywords, most important first"]}}]}}"""
 
